@@ -1,0 +1,61 @@
+<script>
+let usuario="";
+let jogadores=JSON.parse(localStorage.getItem("jogadores"))||[];
+
+function login(){
+  usuario=document.getElementById("email").value;
+  if(!usuario) return alert("Digite o email");
+
+  document.getElementById("login").style.display="none";
+  document.getElementById("game").style.display="block";
+  criarCampos();
+}
+
+function criarCampos(){
+  const nums=document.getElementById("nums");
+  nums.innerHTML="";
+  for(let i=0;i<10;i++){
+    let n=document.createElement("input");
+    n.type="number";
+    n.min=1;
+    n.max=99;
+    nums.appendChild(n);
+  }
+}
+
+function apostar(){
+  const nums=document.getElementById("nums");
+  let valores=[...nums.querySelectorAll("input")].map(i=>Number(i.value));
+  if(valores.some(v=>!v)) return alert("Preencha todos");
+
+  let sorteado=valores[Math.floor(Math.random()*valores.length)];
+
+  jogadores.push({user:usuario,win:sorteado});
+  localStorage.setItem("jogadores",JSON.stringify(jogadores));
+
+  document.getElementById("game").style.display="none";
+  document.getElementById("sorteio").style.display="block";
+  document.getElementById("resultado").innerHTML="🎰 Número sorteado: <b>"+sorteado+"</b>";
+}
+
+function verRanking(){
+  document.getElementById("sorteio").style.display="none";
+  document.getElementById("ranking").style.display="block";
+
+  let map={};
+  jogadores.forEach(j=>{
+    map[j.user]=(map[j.user]||0)+1;
+  });
+
+  const lista=document.getElementById("lista");
+  lista.innerHTML="";
+  Object.entries(map).sort((a,b)=>b[1]-a[1]).forEach(p=>{
+    lista.innerHTML+=`<p>${p[0]} - ${p[1]} vitórias</p>`;
+  });
+}
+
+function voltar(){
+  document.getElementById("ranking").style.display="none";
+  document.getElementById("game").style.display="block";
+}
+</script>
